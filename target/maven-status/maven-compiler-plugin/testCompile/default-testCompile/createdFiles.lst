@@ -1,0 +1,4 @@
+com\shopnest\security\JwtUtilTest.class
+com\shopnest\service\OrderServiceTest.class
+com\shopnest\service\ProductServiceTest.class
+com\shopnest\service\AuthServiceTest.class

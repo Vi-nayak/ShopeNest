@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # MySQL database service
+  mysql:
+    image: mysql:8.0
+    container_name: shopnest-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: shopnest
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - shopnest-network
+
+  # Redis caching service
+  redis:
+    image: redis:7-alpine
+    container_name: shopnest-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shopnest-network
+
+  # Spring Boot API application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopnest-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/shopnest?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      APP_JWT_SECRET: 3cfa76f1406518a4d46f9011707018318e809315d18d41d13f9c6e5e8e89f899
+    networks:
+      - shopnest-network
+
+volumes:
+  mysql-data:
+  redis-data:
+
+networks:
+  shopnest-network:
+    driver: bridge

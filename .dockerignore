@@ -1,0 +1,31 @@
+# Ignore Maven build artifacts
+target/
+*.jar
+*.war
+
+# Ignore IDE settings
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# Ignore version control
+.git/
+.gitignore
+
+# Ignore local wrapper files
+.mvn/
+mvnw
+mvnw.cmd
+
+# Ignore frontend folder (built/managed separately)
+frontend/
+node_modules/
+dist/
+
+# Ignore log files and temporary files
+*.log
+tmp/
+temp/
